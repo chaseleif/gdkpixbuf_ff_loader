@@ -337,8 +337,7 @@ ff_save_file(FILE *f, GdkPixbuf *pixbuf, char **keys, char **vals, GError **e)
 
   if (gdk_pixbuf_get_colorspace(pixbuf) != GDK_COLORSPACE_RGB ||
       gdk_pixbuf_get_bits_per_sample(pixbuf) != 8 ||
-      w < 1 || h < 1 ||
-      (channels != 3 && channels != 4)) {
+      w < 1 || h < 1 || channels < 3 || channels > 4) {
     ff_set_error("Unsupported pixbuf format", e);
     return FALSE;
   }
@@ -353,7 +352,7 @@ ff_save_file(FILE *f, GdkPixbuf *pixbuf, char **keys, char **vals, GError **e)
   for (y=0; y<h; ++y) {
     row = pixels + y * rowstride;
     for (x=0; x<w; ++x) {
-      p = row + x * channels;
+      p = row + x * 4;
       alpha = (hasalpha)? p[3] : 255;
 
       if (!write_u8_as_u16(f, p[0]) ||

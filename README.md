@@ -1,6 +1,6 @@
 ## gdk-pixbuf farbfeld loader
 
-#### NOTE
+#### **NOTE**
 See [suckless](https://tools.suckless.org/farbfeld/) site for more information.
 
 Farbfeld images have an alpha channel,
@@ -14,6 +14,17 @@ When saving images, the 8-bits are expanded into 16.
 
 This is a limitation of gdk-pixbuf and isn't necessarily a problem,
 just something to keep in mind.
+
+One purpose of the module's begin\_load, load\_increment, stop\_load
+is to partially render an image before all of the bytes have been seen.
+
+I don't do this.
+- In begin\_load, I initialize the "stream"
+- In load\_increment, I append bytes
+- In stop\_load, I render the image as it is in a pixbuf
+  - afterwards, if the requested dimensions are different, I scale the image.
+
+It is much simpler to handle all of the bytes as a complete image.
 ___
 ### Usage
 
