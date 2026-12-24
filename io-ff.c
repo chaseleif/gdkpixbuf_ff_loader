@@ -267,6 +267,9 @@ ff_end_stream(gpointer data, GError **e)
   out_h = (int)h;
   (*context->size_func)(&out_w, &out_h, context->user_data);
 
+  if (!out_w || !out_h)
+    goto out;
+
   if (out_w < 1 || out_h < 1) {
     ff_set_error("Invalid requested size", e);
     goto out;
