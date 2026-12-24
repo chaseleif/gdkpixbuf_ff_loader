@@ -22,6 +22,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <glib-object.h>
+#define GDK_PIXBUF_ENABLE_BACKEND
 #include <gdk-pixbuf/gdk-pixbuf.h>
 
 static uint8_t ff_u16_to_u8(const uint8_t *p);

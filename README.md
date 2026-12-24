@@ -29,7 +29,7 @@ ___
 ### Usage
 
 After installation, any program that uses gdk-pixbuf will be able to
-load/save/render thumbnails for ff images automagically.
+load images, save images, render thumbnails, etc.,  for ff images automagically.
 ___
 ### Easy installation
 
@@ -39,7 +39,8 @@ in `patches/x11-libs/gdk-pixbuf-2.44.8`.
 1) Just put that patch in `/etc/portage/patches/x11-libs/gdk-pixbuf-2.44.8/`
 2) Then `emerge --oneshot x11-libs/gdk-pixbuf`
 
-If you're using gentoo then this is easier.
+If you're using gentoo then this is easier,
+if you're not then maybe you should be.
 ___
 ### Building
 
