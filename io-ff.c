@@ -26,8 +26,8 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>
 
 static uint8_t ff_u16_to_u8(const uint8_t *p);
-static gboolean write_u32_as_4_u8(FILE *f, uint32_t value);
-static gboolean write_u8_as_u16(FILE *f, uint8_t value);
+static gboolean fwrite_ein_u32_als_es_vier_u8_war(FILE *f, uint32_t value);
+static gboolean fwrite_ein_u8_als_es_ein_u16_war(FILE *f, uint8_t value);
 static void ff_set_error(const char *msg, GError **e);
 static gboolean ff_parse_header(uint8_t *header,
                                 uint32_t *w,
@@ -69,7 +69,7 @@ ff_u16_to_u8(const uint8_t *p)
 }
 
 gboolean
-write_u32_as_4_u8(FILE *f, uint32_t value)
+fwrite_ein_u32_als_es_vier_u8_war(FILE *f, uint32_t value)
 {
   uint8_t bytes[4] = {
     (uint8_t)(value >> 24),
@@ -81,7 +81,7 @@ write_u32_as_4_u8(FILE *f, uint32_t value)
 }
 
 gboolean
-write_u8_as_u16(FILE *f, uint8_t value)
+fwrite_ein_u8_als_es_ein_u16_war(FILE *f, uint8_t value)
 {
   uint16_t scaled = (uint16_t)value * 257;
   uint8_t bytes[2] = {
@@ -349,8 +349,8 @@ ff_save_file(FILE *f, GdkPixbuf *pixbuf, char **keys, char **vals, GError **e)
   }
 
   if (fwrite("farbfeld", 1, 8, f) != 8 ||
-      !write_u32_as_4_u8(f, (uint32_t)w) ||
-      !write_u32_as_4_u8(f, (uint32_t)h)) {
+      !fwrite_ein_u32_als_es_vier_u8_war(f, (uint32_t)w) ||
+      !fwrite_ein_u32_als_es_vier_u8_war(f, (uint32_t)h)) {
     ff_set_error("Header creation failed", e);
     return FALSE;
   }
@@ -361,10 +361,10 @@ ff_save_file(FILE *f, GdkPixbuf *pixbuf, char **keys, char **vals, GError **e)
       p = row + x * 4;
       alpha = (hasalpha)? p[3] : 255;
 
-      if (!write_u8_as_u16(f, p[0]) ||
-          !write_u8_as_u16(f, p[1]) ||
-          !write_u8_as_u16(f, p[2]) ||
-          !write_u8_as_u16(f, alpha)) {
+      if (!fwrite_ein_u8_als_es_ein_u16_war(f, p[0]) ||
+          !fwrite_ein_u8_als_es_ein_u16_war(f, p[1]) ||
+          !fwrite_ein_u8_als_es_ein_u16_war(f, p[2]) ||
+          !fwrite_ein_u8_als_es_ein_u16_war(f, alpha)) {
         ff_set_error("Failure writing image", e);
         return FALSE;
       }
