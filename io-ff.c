@@ -130,8 +130,7 @@ ff_frombytes(size_t w, size_t h, FILE *f, GByteArray *bytes, GError **e)
   GdkPixbuf *pixbuf;
   const uint8_t *data;
   uint8_t *pixels;
-  uint8_t *row;
-  uint8_t *p;
+  uint8_t *pixel;
   const uint8_t *rgba;
   int rowstride;
   size_t count;
@@ -156,9 +155,9 @@ ff_frombytes(size_t w, size_t h, FILE *f, GByteArray *bytes, GError **e)
   pixels = gdk_pixbuf_get_pixels(pixbuf);
   rowstride = gdk_pixbuf_get_rowstride(pixbuf);
 
-  for (y=0; y<h; ++y) {
-    row = pixels + y * rowstride;
-    for (x=0; x<w; ++x) {
+  for (y=0; y<h; ++y, pixels += rowstride) {
+    pixel = pixels;
+    for (x=0; x<w; ++x, pixel += 4) {
       if (f) {
         if (fread(rgba, 1, 8, f) != 8) {
           ff_set_error("Incomplete image file", e);
@@ -171,11 +170,10 @@ ff_frombytes(size_t w, size_t h, FILE *f, GByteArray *bytes, GError **e)
         rgba = data;
       }
 
-      p = row + x * 4;
-      p[0] = ff_u16_to_u8(&rgba[0]);
-      p[1] = ff_u16_to_u8(&rgba[2]);
-      p[2] = ff_u16_to_u8(&rgba[4]);
-      p[3] = ff_u16_to_u8(&rgba[6]);
+      pixel[0] = ff_u16_to_u8(&rgba[0]);
+      pixel[1] = ff_u16_to_u8(&rgba[2]);
+      pixel[2] = ff_u16_to_u8(&rgba[4]);
+      pixel[3] = ff_u16_to_u8(&rgba[6]);
       --count;
     }
   }
@@ -332,8 +330,7 @@ ff_save_file(FILE *f, GdkPixbuf *pixbuf, char **keys, char **vals, GError **e)
   const int rowstride = gdk_pixbuf_get_rowstride(pixbuf);
   const gboolean hasalpha = gdk_pixbuf_get_has_alpha(pixbuf);
   const uint8_t *pixels = gdk_pixbuf_get_pixels(pixbuf);
-  const uint8_t *row;
-  const uint8_t *p;
+  const uint8_t *pixel;
   size_t y;
   size_t x;
   uint8_t alpha;
@@ -355,15 +352,14 @@ ff_save_file(FILE *f, GdkPixbuf *pixbuf, char **keys, char **vals, GError **e)
     return FALSE;
   }
 
-  for (y=0; y<h; ++y) {
-    row = pixels + y * rowstride;
-    for (x=0; x<w; ++x) {
-      p = row + x * 4;
-      alpha = (hasalpha)? p[3] : 255;
+  for (y=0; y<h; ++y, pixels += rowstride) {
+    pixel = pixels;
+    for (x=0; x<w; ++x, pixel += 4) {
+      alpha = (hasalpha)? pixel[3] : 255;
 
-      if (!fwrite_ein_u8_als_es_ein_u16_war(f, p[0]) ||
-          !fwrite_ein_u8_als_es_ein_u16_war(f, p[1]) ||
-          !fwrite_ein_u8_als_es_ein_u16_war(f, p[2]) ||
+      if (!fwrite_ein_u8_als_es_ein_u16_war(f, pixel[0]) ||
+          !fwrite_ein_u8_als_es_ein_u16_war(f, pixel[1]) ||
+          !fwrite_ein_u8_als_es_ein_u16_war(f, pixel[2]) ||
           !fwrite_ein_u8_als_es_ein_u16_war(f, alpha)) {
         ff_set_error("Failure writing image", e);
         return FALSE;
